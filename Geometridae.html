@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo Taxonómico Interactivo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 20px;
+            color: var(--text-main);
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        h1 { text-align: center; color: var(--primary); margin-bottom: 30px; }
+
+        /* Estilo Breadcrumb (Navegación Interna entre tus archivos) */
+        .breadcrumb-container {
+            background-color: #e9ecef;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin: 20px 0 30px 0;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .breadcrumb-link { 
+            color: #007bff; 
+            text-decoration: none; 
+            font-weight: 500;
+        }
+
+        .breadcrumb-link:hover { text-decoration: underline; }
+
+        .breadcrumb-active { 
+            color: #495057; 
+            font-weight: 700; 
+        }
+
+        .separador-flecha { margin: 0 10px; color: #adb5bd; }
+
+        /* Títulos de grupos internos (Subfamilias, Tribus, etc.) */
+        .titulo-grupo {
+            grid-column: 1 / -1; 
+            margin: 40px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+            color: var(--primary);
+            font-size: 1.4rem;
+            text-align: left;
+            letter-spacing: 1px;
+        }
+
+        /* Grilla de la Galería */
+        .galeria {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        /* Tarjeta de Especie */
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            text-align: center;
+            padding-bottom: 15px;
+            transition: transform 0.2s;
+        }
+
+        .card:hover { transform: translateY(-5px); }
+
+        .img-container { height: 250px; cursor: pointer; overflow: hidden; background-color: #eee; }
+        .img-container img { width: 100%; height: 100%; object-fit: cover; }
+
+        .info { padding: 15px; }
+        .scientific-name { font-size: 1.1rem; font-style: italic; margin: 0; font-weight: 700; }
+        .obs-id { display: block; margin-top: 8px; font-size: 0.8rem; color: #94a3b8; text-decoration: none; }
+
+        /* Lightbox (Modal) */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.95);
+            justify-content: center; align-items: center;
+            cursor: zoom-out;
+        }
+        .modal-content { max-width: 90%; max-height: 85%; border: 4px solid white; border-radius: 4px; }
+        .close { position: absolute; top: 20px; right: 35px; color: white; font-size: 40px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Exploración iNaturalist</h1>
+
+        <div id="nav-taxonomica" class="breadcrumb-container"></div>
+        
+        <div id="galeria" class="galeria"></div>
+    </div>
+
+    <div id="myModal" class="modal" onclick="cerrarModal()">
+        <span class="close">&times;</span>
+        <img class="modal-content" id="imgGrande">
+    </div>
+
+    <script>
+        /**
+         * 1. RUTA DE NAVEGACIÓN (Breadcrumbs)
+         * Ajusta los nombres de archivos .html según tu proyecto local.
+         */
+        const rutaTaxonomica = [
+            { nombre: 'Inicio', url: 'index.html' },
+            { nombre: 'Animalia', url: 'animalia.html' },
+            { nombre: 'Arthropoda', url: 'arthropoda.html' },
+            { nombre: 'Insecta', url: 'insecta.html' },
+            { nombre: 'Lepidoptera', url: 'lepidoptera.html' } // Actual
+        ];
+
+        /**
+         * 2. CONTENIDO DEL CATÁLOGO
+         * Organiza por 'titulo' y luego sus 'fotos' con los IDs de iNaturalist.
+         */
+        const contenidoCatalogo = [
+            { tipo: 'titulo', texto: 'Ennominae' },
+            { tipo: 'fotos', ids: ['289436160', '58499644', '46134594', '41390038', '39493379', '336286563', '47312485', '57154522', '36875892', '20066014', '289718299'] },
+
+            { tipo: 'titulo', texto: 'Ennominae / Baptini' },
+            { tipo: 'fotos', ids: ['290155466', '43968300'] },
+            
+            { tipo: 'titulo', texto: 'Ennominae / Boarmiini' },
+            { tipo: 'fotos', ids: ['293597370', '280455667', '279297084', '40601948', '289441959', '41780555', '36873625', '36039786', '17744652', '19317951', '16727275', '16437657', '37782537', '32864086', '22377282', '272817703', '282766319'] },
+
+            { tipo: 'titulo', texto: 'Ennominae / Caberini' },
+            { tipo: 'fotos', ids: ['61635092', '40594690', '20132620', '17324001', '57605776', '42334715', '41124868', '19561329', '20832761', '19640949'] },
+	
+            { tipo: 'titulo', texto: 'Ennominae / Ennomini' },
+            { tipo: 'fotos', ids: ['59750107', '19647293', '40754368', '13419703', '36106734', '38438198', '44627983', '17114841', '46134947', '285807019', '38544642', '20132492', '16234448', '279603841', '19646381', '57968732', '38760326', '289701729', '280750270', '50254869', '47770235', '39758248', '22572206', '37460002', '20209810', '20132375', '36715863', '32766965', '38640491', '44511097', '38026869', '38507129', '20927423', '45621358', '38761062', '289696440', '38544415', '38027047', '17752080'] },
+
+	    ];
+
+
+        // --- FUNCIONES LÓGICAS ---
+
+        function generarNavegacion() {
+            const nav = document.getElementById('nav-taxonomica');
+            let html = '';
+            rutaTaxonomica.forEach((paso, index) => {
+                const esUltimo = index === rutaTaxonomica.length - 1;
+                html += esUltimo 
+                    ? `<span class="breadcrumb-active">${paso.nombre}</span>`
+                    : `<a href="${paso.url}" class="breadcrumb-link">${paso.nombre}</a><span class="separador-flecha">›</span>`;
+            });
+            nav.innerHTML = html;
+        }
+
+        async function cargarContenido() {
+            const galeria = document.getElementById('galeria');
+
+            for (const bloque of contenidoCatalogo) {
+                if (bloque.tipo === 'titulo') {
+                    const h2 = document.createElement('h2');
+                    h2.className = 'titulo-grupo';
+                    h2.innerText = bloque.texto;
+                    galeria.appendChild(h2);
+                } 
+                else if (bloque.tipo === 'fotos') {
+                    for (const id of bloque.ids) {
+                        await crearTarjeta(id, galeria);
+                    }
+                }
+            }
+        }
+
+        async function crearTarjeta(id, contenedor) {
+            try {
+                const res = await fetch(`https://api.inaturalist.org/v1/observations/${id}`);
+                const data = await res.json();
+                const obs = data.results[0];
+                if (!obs) return;
+
+                const fotoMini = obs.photos[0].url.replace('square', 'medium');
+                const fotoGrande = obs.photos[0].url.replace('square', 'large');
+
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="img-container" onclick="abrirModal('${fotoGrande}')">
+                        <img src="${fotoMini}" alt="${obs.taxon.name}">
+                    </div>
+                    <div class="info">
+                        <p class="scientific-name">${obs.taxon.name}</p>
+                        <a href="https://www.inaturalist.org/observations/${id}" target="_blank" class="obs-id">
+                            ID #${id}
+                        </a>
+                    </div>
+                `;
+                contenedor.appendChild(card);
+            } catch (e) { console.error("Error con ID " + id, e); }
+        }
+
+        function abrirModal(url) {
+            document.getElementById("imgGrande").src = url;
+            document.getElementById("myModal").style.display = "flex";
+        }
+
+        function cerrarModal() {
+            document.getElementById("myModal").style.display = "none";
+        }
+
+        // Inicialización
+        generarNavegacion();
+        cargarContenido();
+    </script>
+</body>
+</html>
